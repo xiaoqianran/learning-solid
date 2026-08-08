@@ -1,0 +1,75 @@
+# learning-solid
+
+> 交互式中文 SolidJS / SolidStart 教程：讲解 + 源码 + Live Demo + 测验 + Playground + 工坊。
+> 权威以 [docs.solidjs.com](https://docs.solidjs.com/) 为准。
+
+完整上下文（全文）：[https://xiaoqianran.github.io/learning-solid/llms-full.txt](https://xiaoqianran.github.io/learning-solid/llms-full.txt)
+
+## 官方权威（务必优先）
+
+- [docs.solidjs.com](https://docs.solidjs.com/)
+- [SolidStart](https://docs.solidjs.com/solid-start)
+- [官方 Playground](https://playground.solidjs.com/)
+- [solidjs/solid GitHub](https://github.com/solidjs/solid)
+
+## 站点入口
+
+- [首页大纲](https://xiaoqianran.github.io/learning-solid/)
+- [文档地图](https://xiaoqianran.github.io/learning-solid/docs)
+- [Playground](https://xiaoqianran.github.io/learning-solid/playground)
+- [工坊](https://xiaoqianran.github.io/learning-solid/studio)
+- [对比](https://xiaoqianran.github.io/learning-solid/compare)
+- [速查表](https://xiaoqianran.github.io/learning-solid/cheatsheet)
+- [学习中心](https://xiaoqianran.github.io/learning-solid/hub)
+- [结业证明](https://xiaoqianran.github.io/learning-solid/certificate)
+
+## 路径 · 基础
+
+- [Solid 是什么](https://xiaoqianran.github.io/learning-solid/lesson/intro): 细粒度响应式 UI 库，没有 Virtual DOM。（入门 · 6 分钟）
+- [JSX 模板](https://xiaoqianran.github.io/learning-solid/lesson/template): JSX 表达式、属性绑定与条件。（入门 · 8 分钟）
+- [createSignal 响应式](https://xiaoqianran.github.io/learning-solid/lesson/reactivity): 信号是响应式的最小单元。（入门 · 10 分钟）
+- [createMemo 派生](https://xiaoqianran.github.io/learning-solid/lesson/derived): 缓存派生值，自动追踪依赖。（入门 · 8 分钟）
+- [列表 <For>](https://xiaoqianran.github.io/learning-solid/lesson/list-render): 高效列表渲染与 key。（入门 · 9 分钟）
+- [事件处理](https://xiaoqianran.github.io/learning-solid/lesson/events): onClick、委托与参数。（入门 · 7 分钟）
+- [表单与双向](https://xiaoqianran.github.io/learning-solid/lesson/forms): 受控输入与 onInput。（入门 · 9 分钟）
+- [组件基础](https://xiaoqianran.github.io/learning-solid/lesson/components): 函数组件与组合。（入门 · 8 分钟）
+- [Props 与回调](https://xiaoqianran.github.io/learning-solid/lesson/props-events): mergeProps、splitProps、子→父。（入门 · 9 分钟）
+- [生命周期](https://xiaoqianran.github.io/learning-solid/lesson/lifecycle): onMount、onCleanup、createEffect。（入门 · 8 分钟）
+- [Signal 实战小练习](https://xiaoqianran.github.io/learning-solid/lesson/signals-practice): 计数 + 列表综合。（入门 · 10 分钟）
+
+## 路径 · 进阶
+
+- [路由 @solidjs/router](https://xiaoqianran.github.io/learning-solid/lesson/router): 声明式路由与导航。（进阶 · 10 分钟）
+- [createStore](https://xiaoqianran.github.io/learning-solid/lesson/stores): 深层响应式对象 store。（进阶 · 10 分钟）
+- [常见坑](https://xiaoqianran.github.io/learning-solid/lesson/pitfalls): 解构、异步、包装组件。（进阶 · 9 分钟）
+- [从零搭项目](https://xiaoqianran.github.io/learning-solid/lesson/project): Vite + Solid 脚手架。（进阶 · 8 分钟）
+
+## 路径 · 全栈准备
+
+- [children 与组合](https://xiaoqianran.github.io/learning-solid/lesson/children): 插槽式组合与 children()。（进阶 · 8 分钟）
+- [Context](https://xiaoqianran.github.io/learning-solid/lesson/context): createContext / useContext。（进阶 · 8 分钟）
+- [createResource](https://xiaoqianran.github.io/learning-solid/lesson/async-data): 异步资源与 loading 态。（进阶 · 10 分钟）
+- [路由守卫](https://xiaoqianran.github.io/learning-solid/lesson/route-guards): 登录拦截与重定向。（进阶 · 8 分钟）
+- [表单校验](https://xiaoqianran.github.io/learning-solid/lesson/form-validate): 同步规则与错误展示。（进阶 · 9 分钟）
+
+## 路径 · 全栈实训
+
+- [REST 与 CRUD](https://xiaoqianran.github.io/learning-solid/lesson/rest-api): 列表增删改对接 API。（实战 · 10 分钟）
+- [Token 会话](https://xiaoqianran.github.io/learning-solid/lesson/auth-token): 登录态、401、刷新。（实战 · 10 分钟）
+- [SolidStart 地图](https://xiaoqianran.github.io/learning-solid/lesson/solidstart-map): 文件系统路由、SSR、server$ 。（实战 · 10 分钟）
+- [毕业作品清单](https://xiaoqianran.github.io/learning-solid/lesson/capstone): 做一个完整小项目。（实战 · 8 分钟）
+
+## 路径 · 工程化
+
+- [Solid + TypeScript](https://xiaoqianran.github.io/learning-solid/lesson/solid-ts): 组件 props 与 JSX 类型。（进阶 · 8 分钟）
+- [API Client](https://xiaoqianran.github.io/learning-solid/lesson/api-client): 封装 fetch 与错误。（进阶 · 8 分钟）
+- [测试入门](https://xiaoqianran.github.io/learning-solid/lesson/testing-solid): @solidjs/testing-library。（进阶 · 8 分钟）
+- [生产部署](https://xiaoqianran.github.io/learning-solid/lesson/deploy-prod): 构建、环境变量、托管。（进阶 · 7 分钟）
+
+## 路径 · 进阶模式
+
+- [Portal](https://xiaoqianran.github.io/learning-solid/lesson/portal): 传送门挂到 body。（进阶 · 6 分钟）
+- [列表 key 与复用](https://xiaoqianran.github.io/learning-solid/lesson/each-key): For 与 Index 的取舍。（进阶 · 7 分钟）
+- [Directive 与 ref](https://xiaoqianran.github.io/learning-solid/lesson/directives): use: 指令与 DOM 引用。（进阶 · 8 分钟）
+- [性能模式](https://xiaoqianran.github.io/learning-solid/lesson/perf-patterns): 细粒度、拆分、避免过度 effect。（进阶 · 9 分钟）
+- [面试串讲](https://xiaoqianran.github.io/learning-solid/lesson/interview-solid): 原理一句话 + 对比。（进阶 · 10 分钟）

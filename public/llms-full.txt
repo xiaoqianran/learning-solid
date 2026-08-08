@@ -1,0 +1,564 @@
+# learning-solid — full curriculum
+
+生成自本站 33 课。语义以 docs.solidjs.com 为准。
+
+# Solid 是什么
+
+> 细粒度响应式 UI 库，没有 Virtual DOM。 · /lesson/intro
+
+### 一句话
+
+SolidJS 是声明式 JavaScript UI 库：组件只执行一次，真正驱动更新的是 createSignal / createMemo / createEffect 等细粒度响应式原语。它用 JSX，但运行时模型更接近 Knockout / Svelte，而不是 React 的「整树 re-render」。
+
+### 和 React / Vue 差在哪
+
+React：函数组件每次更新会重新执行，靠 VDOM diff。Vue：模板 + 响应式对象，组件级粒度。Solid：组件函数只跑一遍，JSX 表达式被编译成精确订阅；改 signal 只更新依赖它的 DOM 节点。
+
+### 对应源码 · 计数器
+
+```tsx
+import { createSignal } from "solid-js";
+
+export default function Counter() {
+  const [count, setCount] = createSignal(0);
+  return (
+    <>
+      <p>点了 {count()} 次</p>
+      <button onClick={() => setCount(count() + 1)}>+1</button>
+      <button onClick={() => setCount(0)}>重置</button>
+    </>
+  );
+}
+```
+
+# JSX 模板
+
+> JSX 表达式、属性绑定与条件。 · /lesson/template
+
+### JSX 就是视图
+
+Solid 使用 JSX：花括号里放表达式。class 写 class（或 classList），style 可对象。条件优先用 <Show when={…}>，列表用 <For>，避免在 JSX 里手写 array.map 失去细粒度更新（map 也能用，但 For 更推荐）。
+
+### 对应源码 · 插值与 classList
+
+```tsx
+import { createSignal, Show } from "solid-js";
+
+export default function Hello() {
+  const [msg, setMsg] = createSignal("你好，Solid");
+  const [on, setOn] = createSignal(true);
+  return (
+    <div>
+      <p>{msg()}</p>
+      <p classList={{ active: on() }}>{on() ? "active" : "off"}</p>
+      <Show when={on()}>
+        <span>可见块</span>
+      </Show>
+      <button onClick={() => setOn(!on())}>切换</button>
+    </div>
+  );
+}
+```
+
+# createSignal 响应式
+
+> 信号是响应式的最小单元。 · /lesson/reactivity
+
+### Signal 心智
+
+createSignal(initial) 返回 [getter, setter]。getter 在「追踪作用域」（JSX、createMemo、createEffect）里被调用时建立订阅；setter 写入时通知依赖。对象更新常用 setState(prev => …) 函数式写法。
+
+### 对应源码
+
+```tsx
+import { createSignal } from "solid-js";
+
+const [user, setUser] = createSignal({ name: "Ada", age: 30 });
+
+// 不可变更新
+setUser((u) => ({ ...u, age: u.age + 1 }));
+
+// 读取
+console.log(user().name);
+```
+
+# createMemo 派生
+
+> 缓存派生值，自动追踪依赖。 · /lesson/derived
+
+### Memo
+
+createMemo(() => expensive(a(), b())) 在依赖变化时重算，并缓存结果。读 memo 也是 memo()。比在 JSX 里每次写复杂表达式更清晰，也避免重复计算。
+
+### 对应源码
+
+```tsx
+import { createSignal, createMemo } from "solid-js";
+
+const [price, setPrice] = createSignal(100);
+const [qty, setQty] = createSignal(2);
+const total = createMemo(() => price() * qty());
+// JSX: {total()}
+```
+
+# 列表 <For>
+
+> 高效列表渲染与 key。 · /lesson/list-render
+
+### For 与 Index
+
+<For each={list()}>{(item) => <li>{item.name}</li>}</For> 按引用/key 复用节点。<Index each={…}> 按索引绑定，适合原始值数组原地改。优先稳定业务 id，不要用随机 key。
+
+### 对应源码
+
+```tsx
+import { createSignal, For } from "solid-js";
+
+const [todos, setTodos] = createSignal([
+  { id: 1, text: "学 Signal" },
+  { id: 2, text: "写 For" },
+]);
+
+<For each={todos()}>
+  {(t) => <li>{t.text}</li>}
+</For>
+```
+
+# 事件处理
+
+> onClick、委托与参数。 · /lesson/events
+
+### 事件
+
+Solid 用 onClick、onInput 等（大小写敏感的 React 风格）。也可以 on:click 小写委托形式。传参用箭头：onClick={() => add(id)}。preventDefault 在 handler 里调用。
+
+### 对应源码
+
+```tsx
+function onSubmit(e: Event) {
+  e.preventDefault();
+  console.log("submit");
+}
+
+<button onClick={() => setCount((c) => c + 1)}>+1</button>
+<form onSubmit={onSubmit}>…</form>
+```
+
+# 表单与双向
+
+> 受控输入与 onInput。 · /lesson/forms
+
+### 受控模式
+
+value={text()} + onInput={(e) => setText(e.currentTarget.value)} 是常见受控写法。checkbox 用 checked + onChange。复杂表单可抽 custom hook / store。
+
+### 对应源码
+
+```tsx
+const [name, setName] = createSignal("");
+const [ok, setOk] = createSignal(false);
+
+<input
+  value={name()}
+  onInput={(e) => setName(e.currentTarget.value)}
+/>
+<label>
+  <input
+    type="checkbox"
+    checked={ok()}
+    onChange={(e) => setOk(e.currentTarget.checked)}
+  />
+  同意
+</label>
+```
+
+# 组件基础
+
+> 函数组件与组合。 · /lesson/components
+
+### 组件 = 函数
+
+export default function Card(props) { … }。组件体只执行一次：在顶层创建 signal/memo/effect，返回 JSX。不要在组件顶层写会在「每次更新」时期望重跑的逻辑——更新靠响应式原语。
+
+### 对应源码
+
+```tsx
+function Badge(props: { label: string }) {
+  return <span class="badge">{props.label}</span>;
+}
+
+export default function App() {
+  return <Badge label="Solid" />;
+}
+```
+
+# Props 与回调
+
+> mergeProps、splitProps、子→父。 · /lesson/props-events
+
+### API
+
+子→父用回调 props：onSave={(v) => …}。默认值用 mergeProps({ size: 'md' }, props)。拆分用 splitProps(props, ['class'])。children 可以是 JSX 或函数（用于保持响应）。
+
+### 对应源码
+
+```tsx
+import { mergeProps, splitProps } from "solid-js";
+
+function Button(props: { size?: string; onClick?: () => void; children?: any }) {
+  const p = mergeProps({ size: "md" }, props);
+  const [local, rest] = splitProps(p, ["size", "children"]);
+  return (
+    <button class={\
+```
+
+# 生命周期
+
+> onMount、onCleanup、createEffect。 · /lesson/lifecycle
+
+### 钩子
+
+onMount(fn) 在连上 DOM 后跑（SSR 安全边界）。onCleanup(fn) 在作用域销毁时清理。createEffect(fn) 追踪依赖并在变化时重跑，内部也可 return cleanup 或调 onCleanup。
+
+### 对应源码
+
+```tsx
+import { onMount, onCleanup, createEffect } from "solid-js";
+
+onMount(() => {
+  const id = setInterval(() => console.log("tick"), 1000);
+  onCleanup(() => clearInterval(id));
+});
+
+createEffect(() => {
+  console.log("count =", count());
+});
+```
+
+# Signal 实战小练习
+
+> 计数 + 列表综合。 · /lesson/signals-practice
+
+### 综合
+
+用 signal 管理计数与待办，memo 出未完成数。这是后面 Todo 与工坊的基础肌肉记忆。
+
+# 路由 @solidjs/router
+
+> 声明式路由与导航。 · /lesson/router
+
+### Router
+
+@solidjs/router 提供 Router、Route、A、useNavigate、useParams。SolidStart 在文件系统路由上封装了同一套概念。懒加载路由用 lazy(() => import(...))。
+
+### 对应源码
+
+```tsx
+import { Router, Route, A } from "@solidjs/router";
+
+export default function App() {
+  return (
+    <Router>
+      <nav>
+        <A href="/">首页</A>
+        <A href="/about">关于</A>
+      </nav>
+      <Route path="/" component={Home} />
+      <Route path="/about" component={About} />
+    </Router>
+  );
+}
+```
+
+# createStore
+
+> 深层响应式对象 store。 · /lesson/stores
+
+### Store
+
+createStore 适合嵌套对象/数组：读 store.user.name 自动追踪路径；写用 setStore('user', 'name', 'Ada') 或 setStore('list', (l) => […l, item])。比一堆 signal 更适合表单与复杂状态。
+
+### 对应源码
+
+```tsx
+import { createStore } from "solid-js/store";
+
+const [state, setState] = createStore({
+  user: { name: "Ada", age: 30 },
+  todos: [] as { id: number; text: string }[],
+});
+
+setState("user", "age", (a) => a + 1);
+setState("todos", (t) => [...t, { id: 1, text: "hi" }]);
+```
+
+# 常见坑
+
+> 解构、异步、包装组件。 · /lesson/pitfalls
+
+### 高频踩坑
+
+1) 解构 props/store 丢失追踪。2) 在异步回调里读 signal 无自动追踪——用 createEffect 或显式依赖。3) 条件里创建 signal 破坏规则——signal 建在组件顶层。4) 把 JSX 当「每次重渲染函数」写 React 习惯。
+
+# 从零搭项目
+
+> Vite + Solid 脚手架。 · /lesson/project
+
+### 脚手架
+
+npm create vite@latest my-app -- --template solid-ts 或 npm create solid@latest。SolidStart 用 npm create solid@latest 选 start 模板，自带路由与 SSR 选项。
+
+### 入口
+
+```tsx
+/* index.tsx */
+import { render } from "solid-js/web";
+import App from "./App";
+
+render(() => <App />, document.getElementById("root")!);
+```
+
+# children 与组合
+
+> 插槽式组合与 children()。 · /lesson/children
+
+### children 助手
+
+props.children 可能是值或函数。用 children(() => props.children) 得到访问器，在 JSX 写 resolved() 保持细粒度。这是 Solid 版「插槽」组合模式。
+
+### 对应源码
+
+```tsx
+import { children, type JSX } from "solid-js";
+
+function Card(props: { title: string; children?: JSX.Element }) {
+  const c = children(() => props.children);
+  return (
+    <section>
+      <h2>{props.title}</h2>
+      <div>{c()}</div>
+    </section>
+  );
+}
+```
+
+# Context
+
+> createContext / useContext。 · /lesson/context
+
+### 依赖注入
+
+createContext + Provider 跨层传主题、auth、i18n。子组件 useContext(Ctx)。默认值可放 createContext(default)。避免 prop drilling。
+
+### 对应源码
+
+```tsx
+import { createContext, useContext, type ParentProps } from "solid-js";
+
+const ThemeCtx = createContext<"light" | "dark">("light");
+
+export function ThemeProvider(props: ParentProps & { value: "light" | "dark" }) {
+  return <ThemeCtx.Provider value={props.value}>{props.children}</ThemeCtx.Provider>;
+}
+
+export function useTheme() {
+  return useContext(ThemeCtx);
+}
+```
+
+# createResource
+
+> 异步资源与 loading 态。 · /lesson/async-data
+
+### Resource
+
+createResource(source, fetcher) 把 Promise 变成响应式：data()、data.loading、data.error、refetch。配合 <Suspense>、<Show> 做加载 UI。SolidStart 的 query / load 建立在相似概念上。
+
+### 对应源码
+
+```tsx
+import { createResource, createSignal, Show } from "solid-js";
+
+const [id, setId] = createSignal(1);
+const [user] = createResource(id, async (id) => {
+  const r = await fetch(\
+```
+
+# 路由守卫
+
+> 登录拦截与重定向。 · /lesson/route-guards
+
+### 守卫模式
+
+在布局路由里读 auth store，未登录 <Navigate href="/login" />。SolidStart 可在服务端 load 里校验 cookie 并 redirect。客户端用 useNavigate 做命令式跳转。
+
+# 表单校验
+
+> 同步规则与错误展示。 · /lesson/form-validate
+
+### 校验
+
+memo 出 errors 对象；提交前检查。可接 zod 等 schema。Solid 无内置 Formik，社区有 solid-form-handler 等，原理仍是 signal + 校验函数。
+
+# REST 与 CRUD
+
+> 列表增删改对接 API。 · /lesson/rest-api
+
+### 模式
+
+GET 列表用 createResource；POST/PATCH/DELETE 后 refetch 或乐观更新 store。统一 API client（baseURL、JSON、错误码）。工坊里可练完整 CRUD。
+
+# Token 会话
+
+> 登录态、401、刷新。 · /lesson/auth-token
+
+### 会话
+
+登录返回 token / Set-Cookie；请求带 Authorization。401 时清会话并跳登录。优先 HttpOnly Cookie；若用 localStorage 注意 XSS。工坊账号可走通一遍。
+
+# SolidStart 地图
+
+> 文件系统路由、SSR、server$ 。 · /lesson/solidstart-map
+
+### SolidStart
+
+SolidStart = Solid + 路由 + 部署适配 + 可选 SSR。routes/ 文件系统路由；server$ / 'use server' 服务端函数；入口 hydration。类比 Next/Nuxt/SvelteKit，但响应式仍是 Solid 细粒度模型。
+
+# 毕业作品清单
+
+> 做一个完整小项目。 · /lesson/capstone
+
+### 建议题目
+
+笔记 App / 看板 / 个人书签：登录（可 mock）+ CRUD + 路由 + 校验 + 部署。要求：signal/store 分层、For 列表、Resource 拉数、错误与空态。
+
+# Solid + TypeScript
+
+> 组件 props 与 JSX 类型。 · /lesson/solid-ts
+
+### 类型
+
+props 用 interface；JSX.Element；Component<T>；Event 用当前目标 e.currentTarget。createSignal<T>() 显式泛型。store 用 createStore<T>()。
+
+### 对应源码
+
+```tsx
+import type { Component, JSX } from "solid-js";
+
+type Props = {
+  title: string;
+  onSave?: (v: string) => void;
+  children?: JSX.Element;
+};
+
+const Panel: Component<Props> = (props) => {
+  return <section>{props.title}{props.children}</section>;
+};
+```
+
+# API Client
+
+> 封装 fetch 与错误。 · /lesson/api-client
+
+### 封装
+
+统一 baseURL、headers、JSON parse、业务 code、401 拦截。可返回 Result 类型而不是到处 try/catch。配合 createResource 的 fetcher。
+
+### 对应源码
+
+```ts
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(\
+```
+
+# 测试入门
+
+> @solidjs/testing-library。 · /lesson/testing-solid
+
+### 测试
+
+Vitest + @solidjs/testing-library：render(() => <Comp />)、screen.getByText、fireEvent.click。测行为不测实现细节。异步用 findBy*。
+
+### 对应源码
+
+```tsx
+import { render, screen, fireEvent } from "@solidjs/testing-library";
+import { describe, it, expect } from "vitest";
+import Counter from "./Counter";
+
+it("increments", async () => {
+  render(() => <Counter />);
+  fireEvent.click(screen.getByText("+1"));
+  expect(screen.getByText(/点了 1/)).toBeTruthy();
+});
+```
+
+# 生产部署
+
+> 构建、环境变量、托管。 · /lesson/deploy-prod
+
+### 上线
+
+vite build 出静态或 SSR 产物。环境变量用 import.meta.env.VITE_*。SolidStart 按适配器部署到 Vercel/Netlify/Node。开启 sourcemap 策略与 CSP。
+
+# Portal
+
+> 传送门挂到 body。 · /lesson/portal
+
+### Portal
+
+<Portal> 把子树挂到 document.body（或指定 mount），用于 Modal、Toast，避免 overflow/z-index 陷阱。
+
+### 对应源码
+
+```tsx
+import { Portal, Show } from "solid-js/web";
+
+<Show when={open()}>
+  <Portal>
+    <div class="modal">对话框</div>
+  </Portal>
+</Show>
+```
+
+# 列表 key 与复用
+
+> For 与 Index 的取舍。 · /lesson/each-key
+
+### 身份
+
+For 按项引用映射 DOM；重排时尽量复用。Index 按位置绑定，适合「固定长度原始数组」输入。错误 key / 乱用 Index 会导致输入框错位。
+
+# Directive 与 ref
+
+> use: 指令与 DOM 引用。 · /lesson/directives
+
+### 指令
+
+function model(el, value) { … } 然后 <input use:model={signal} />。ref={el => …} 获取 DOM。指令适合复用聚焦、点击外部、交叉观察等行为。
+
+### 对应源码
+
+```tsx
+function focus(el: HTMLElement) {
+  queueMicrotask(() => el.focus());
+}
+
+<input use:focus placeholder="自动聚焦" />
+```
+
+# 性能模式
+
+> 细粒度、拆分、避免过度 effect。 · /lesson/perf-patterns
+
+### 原则
+
+1) 保持细粒度 signal，别把整页塞一个大对象乱替换。2) 列表用 For。3) createEffect 只做同步副作用，别当派生。4) 重计算用 memo。5) 大子树可 lazy + 路由拆分。
+
+# 面试串讲
+
+> 原理一句话 + 对比。 · /lesson/interview-solid
+
+### 口述提纲
+
+Solid：细粒度响应式 + 编译 JSX；组件只执行一次。对比 React（VDOM、函数重跑）、Vue（组件级依赖收集 + 模板编译）、Svelte（编译期写更新）。场景：高性能仪表盘、细粒度 UI、想要 React 生态 JSX 但不想重渲染模型。
